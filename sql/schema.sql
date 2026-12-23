@@ -16,7 +16,7 @@ CREATE TABLE users (
     name VARCHAR(150) NOT NULL,
     email VARCHAR(255) UNIQUE,
     password_hash VARCHAR(255),
-    role VARCHAR(20) NOT NULL DEFAULT 'user' CHECK (role IN ('user','admin')),
+    role VARCHAR(20) NOT NULL DEFAULT 'user' CHECK (role IN ('user','manager','admin')),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE user_phones (
@@ -99,5 +99,5 @@ INSERT INTO categories(name, description)
 VALUES ('Не распределено', 'Категория для импортированных товаров без категории в источнике');
 
 INSERT INTO payment_methods(name) VALUES ('Карта'), ('Наличные'), ('Перевод');
-INSERT INTO order_statuses(name) VALUES ('Доставлен'), ('Оплачен'), ('Ожидает оплаты');
+INSERT INTO order_statuses(name) VALUES ('Доставлен'), ('Оплачен'), ('Ожидает оплаты'), ('Отправлен'), ('Отменён');
 INSERT INTO request_statuses(name) VALUES ('Новая'), ('В обработке'), ('Согласована'), ('Отклонена'), ('Завершена');

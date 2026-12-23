@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Подтверждение{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<div class="flash warning">⚠ {{ text }}</div>
+<form method="post" action="{{ action }}">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <button class="danger">{{ button }}</button>
+  <a class="btn secondary" href="{{ cancel_url }}">Нет, вернуться</a>
+</form>
+{% endblock %}

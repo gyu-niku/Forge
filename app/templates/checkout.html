@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Оформление заказа{% endblock %}
+{% block content %}
+<h1>Оформление заказа</h1>
+<table>
+  <tr><th>Товар</th><th>Цена</th><th>Кол-во</th><th>Сумма</th></tr>
+  {% for pr, qty in items %}
+  <tr><td>{{ pr.name }}</td><td>{{ pr.price | money }}</td><td>{{ qty }}</td>
+      <td>{{ ((pr.price or 0) * qty) | money }}</td></tr>
+  {% endfor %}
+  <tr><th colspan="3">Итого</th><th>{{ total | money }}</th></tr>
+</table>
+
+<h2>Доставка и оплата</h2>
+<form method="post" onsubmit="this.querySelector('button').disabled = true">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="field"><label>Адрес доставки</label>
+    <textarea name="delivery_address" rows="2">{{ form.get('delivery_address', '') }}</textarea>
+    {% if errors.delivery_address %}<span class="err">{{ errors.delivery_address }}</span>{% endif %}</div>
+  <div class="field"><label>Способ оплаты</label>
+    <select name="payment_method_id">
+      {% for m in methods %}
+        <option value="{{ m.id }}" {{ 'selected' if form.get('payment_method_id')|string == m.id|string }}>{{ m.name }}</option>
+      {% endfor %}
+    </select>
+    {% if errors.payment_method_id %}<span class="err">{{ errors.payment_method_id }}</span>{% endif %}</div>
+  <a class="btn secondary" href="{{ url_for('cart.view_cart') }}">← Назад в корзину</a>
+  <button {{ 'disabled' if blocked }}>Подтвердить заказ</button>
+</form>
+{% endblock %}

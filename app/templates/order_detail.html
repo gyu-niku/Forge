@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Заказ №{{ order.id }}{% endblock %}
+{% block content %}
+<h1>Заказ №{{ order.id }} <span class="badge">{{ order.status.name }}</span></h1>
+<p>Дата: {{ order.order_date.strftime('%d.%m.%Y') }}<br>
+   Покупатель: {{ order.user.name }}{% if order.user.email %} ({{ order.user.email }}){% endif %}<br>
+   Адрес: {{ order.delivery_address }}<br>
+   Оплата: {{ order.payment_method.name }}</p>
+<table>
+  <tr><th>Товар</th><th>Цена</th><th>Кол-во</th><th>Сумма</th></tr>
+  {% for i in order.items %}
+  <tr><td>{{ i.product.name }}</td>
+      <td>{{ i.unit_price | money }}</td><td>{{ i.quantity }}</td>
+      <td>{{ ((i.unit_price or 0) * i.quantity) | money }}</td></tr>
+  {% endfor %}
+  <tr><th colspan="3">Итого</th><th>{{ order.total | money }}</th></tr>
+</table>
+
+{% if current_user.is_staff %}
+<h2>Обработка заказа</h2>
+{% if next_statuses %}
+<form method="post" action="{{ url_for('orders.change_status', order_id=order.id) }}" style="margin-bottom:12px">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label>Перевести в статус:
+    <select name="status_id">
+      {% for s in next_statuses %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+    </select></label>
+  <button>Изменить статус</button>
+</form>
+{% else %}
+  <p class="muted">Для этого статуса дальнейших переходов нет.</p>
+{% endif %}
+{% if can_edit %}<a class="btn secondary" href="{{ url_for('orders.edit_order', order_id=order.id) }}">Изменить адрес / оплату</a>{% endif %}
+{% if can_cancel %}<a class="btn danger" href="{{ url_for('orders.cancel_order', order_id=order.id) }}">Отменить заказ</a>{% endif %}
+{% endif %}
+
+<p style="margin-top:20px"><a href="{{ url_for('orders.staff_orders') if current_user.is_staff else url_for('orders.my_orders') }}">← К списку заказов</a></p>
+{% endblock %}

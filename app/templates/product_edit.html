@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Изменить товар' if product else 'Новый товар' }}{% endblock %}
+{% block content %}
+<h1>{% if product %}Изменить товар {{ product.article }}{% else %}Новый товар{% endif %}</h1>
+<form method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% if not product %}
+  <div class="field"><label>Артикул</label>
+    <input name="article" value="{{ form.get('article', '') }}">
+    {% if errors.article %}<span class="err">{{ errors.article }}</span>{% endif %}</div>
+  {% endif %}
+  <div class="field"><label>Название</label>
+    <input name="name" value="{{ form.get('name', '') }}">
+    {% if errors.name %}<span class="err">{{ errors.name }}</span>{% endif %}</div>
+  <div class="field"><label>Описание</label>
+    <textarea name="description" rows="3">{{ form.get('description', '') }}</textarea></div>
+  <div class="field"><label>Цена, ₽</label>
+    <input name="price" value="{{ form.get('price', '') }}">
+    {% if errors.price %}<span class="err">{{ errors.price }}</span>{% endif %}</div>
+  <div class="field"><label>Остаток, шт.</label>
+    <input name="stock" value="{{ form.get('stock', '') }}">
+    {% if errors.stock %}<span class="err">{{ errors.stock }}</span>{% endif %}</div>
+  <div class="field"><label>Категория</label>
+    <select name="category_id">
+      {% for c in categories %}
+        <option value="{{ c.id }}" {{ 'selected' if form.get('category_id')|string == c.id|string }}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    {% if errors.category_id %}<span class="err">{{ errors.category_id }}</span>{% endif %}</div>
+  <div class="field"><label>Изображение (путь)</label>
+    <input name="image" value="{{ form.get('image', '') }}">
+    {% if errors.image %}<span class="err">{{ errors.image }}</span>{% endif %}</div>
+  <button>Сохранить</button>
+  <a class="btn secondary" href="{{ url_for('admin.list_products') }}">Отмена</a>
+</form>
+{% endblock %}

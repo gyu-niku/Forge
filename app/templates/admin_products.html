@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Управление товарами{% endblock %}
+{% block content %}
+<h1>Управление товарами</h1>
+<p><a class="btn" href="{{ url_for('admin.new_product') }}">+ Добавить товар</a></p>
+<table>
+  <tr><th>Артикул</th><th>Название</th><th>Категория</th><th>Цена</th><th>Остаток</th><th></th></tr>
+  {% for p in products %}
+  <tr><td>{{ p.article }}</td><td>{{ p.name }}</td><td>{{ p.category.name }}</td>
+      <td>{{ p.price | money }}</td><td>{{ p.stock }}</td>
+      <td><a href="{{ url_for('admin.edit_product', product_id=p.id) }}">Изменить</a> ·
+          <a href="{{ url_for('admin.delete_product', product_id=p.id) }}">Удалить</a></td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

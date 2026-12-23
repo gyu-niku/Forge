@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Изменить заказ{% endblock %}
+{% block content %}
+<h1>Изменить заказ №{{ order.id }}</h1>
+<form method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="field"><label>Адрес доставки</label>
+    <textarea name="delivery_address" rows="2">{{ form.get('delivery_address', '') }}</textarea>
+    {% if errors.delivery_address %}<span class="err">{{ errors.delivery_address }}</span>{% endif %}</div>
+  <div class="field"><label>Способ оплаты</label>
+    <select name="payment_method_id">
+      {% for m in methods %}
+        <option value="{{ m.id }}" {{ 'selected' if form.get('payment_method_id')|string == m.id|string }}>{{ m.name }}</option>
+      {% endfor %}
+    </select>
+    {% if errors.payment_method_id %}<span class="err">{{ errors.payment_method_id }}</span>{% endif %}</div>
+  <button>Сохранить</button>
+  <a class="btn secondary" href="{{ url_for('orders.order_detail', order_id=order.id) }}">Отмена</a>
+</form>
+{% endblock %}

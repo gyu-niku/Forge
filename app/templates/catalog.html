@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Каталог{% endblock %}
+{% block content %}
+<h1>Каталог изделий</h1>
+
+<form class="filters" method="get" action="{{ url_for('catalog.index') }}">
+  <label>Поиск по названию
+    <input name="q" value="{{ p.q }}" placeholder="например, нож"></label>
+  <label>Категория
+    <select name="category">
+      <option value="">Все</option>
+      {% for c in categories %}
+        <option value="{{ c.id }}" {{ 'selected' if p.category_id == c.id }}>{{ c.name }}</option>
+      {% endfor %}
+    </select></label>
+  <label>Цена от <input name="price_min" size="7" value="{{ p.price_min if p.price_min is not none else '' }}"></label>
+  <label>Цена до <input name="price_max" size="7" value="{{ p.price_max if p.price_max is not none else '' }}"></label>
+  <label>Сортировать по
+    <select name="sort">
+      <option value="name" {{ 'selected' if p.sort == 'name' }}>названию</option>
+      <option value="price" {{ 'selected' if p.sort == 'price' }}>цене</option>
+      <option value="stock" {{ 'selected' if p.sort == 'stock' }}>остатку</option>
+    </select></label>
+  <label>Порядок
+    <select name="order">
+      <option value="asc" {{ 'selected' if p.order == 'asc' }}>по возрастанию</option>
+      <option value="desc" {{ 'selected' if p.order == 'desc' }}>по убыванию</option>
+    </select></label>
+  <label><span><input type="checkbox" name="in_stock" value="1" {{ 'checked' if p.in_stock }}> только в наличии</span></label>
+  <button>Применить</button>
+  <a class="btn" style="background:#444;border-color:#444" href="{{ url_for('catalog.index') }}">Сбросить</a>
+</form>
+
+{% if not products %}
+  <p class="muted">По вашему запросу ничего не найдено.</p>
+{% else %}
+<table>
+  <tr><th>Артикул</th><th>Название</th><th>Категория</th><th>Цена</th><th>Остаток</th><th></th></tr>
+  {% for pr in products %}
+  <tr>
+    <td>{{ pr.article }}</td>
+    <td>{{ pr.name }}</td>
+    <td>{{ pr.category.name }}</td>
+    <td>{{ pr.price | money }}</td>
+    <td>{{ pr.stock }}</td>
+    <td>
+      <form class="inline" method="post" action="{{ url_for('cart.add') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="product_id" value="{{ pr.id }}">
+        <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+        <input name="quantity" type="number" value="1" min="1" max="99" style="width:60px">
+        <button>В корзину</button>
+      </form>
+      {% if current_user and current_user.is_admin %}
+        <a href="{{ url_for('admin.edit_product', product_id=pr.id) }}">Изменить</a>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

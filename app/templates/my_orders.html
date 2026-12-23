@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Мои заказы{% endblock %}
+{% block content %}
+<h1>Мои заказы</h1>
+{% if not orders %}
+  <p class="muted">У вас пока нет заказов. <a href="{{ url_for('catalog.index') }}">Перейти в каталог</a></p>
+{% else %}
+<table>
+  <tr><th>№</th><th>Дата</th><th>Статус</th><th>Сумма</th><th></th></tr>
+  {% for o in orders %}
+  <tr><td>{{ o.id }}</td><td>{{ o.order_date.strftime('%d.%m.%Y') }}</td>
+      <td><span class="badge">{{ o.status.name }}</span></td><td>{{ o.total | money }}</td>
+      <td><a href="{{ url_for('orders.order_detail', order_id=o.id) }}">Подробнее</a></td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

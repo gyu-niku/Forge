@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+<h1>Регистрация</h1>
+<form method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="field"><label>Имя</label>
+    <input name="name" value="{{ form.get('name', '') }}">
+    {% if errors.name %}<span class="err">{{ errors.name }}</span>{% endif %}</div>
+  <div class="field"><label>Email</label>
+    <input name="email" type="email" value="{{ form.get('email', '') }}">
+    {% if errors.email %}<span class="err">{{ errors.email }}</span>{% endif %}</div>
+  <div class="field"><label>Пароль (не короче 8 символов)</label>
+    <input name="password" type="password">
+    {% if errors.password %}<span class="err">{{ errors.password }}</span>{% endif %}</div>
+  <div class="field"><label>Повторите пароль</label>
+    <input name="password2" type="password">
+    {% if errors.password2 %}<span class="err">{{ errors.password2 }}</span>{% endif %}</div>
+  <button>Создать аккаунт</button>
+  <a class="btn secondary" href="{{ url_for('auth.login') }}">Уже есть аккаунт</a>
+</form>
+{% endblock %}

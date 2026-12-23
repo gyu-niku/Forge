@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Forge{% endblock %} — Forge</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:0;background:#1d1b1a;color:#eee}
+    header{background:#2b2725;padding:12px 24px;display:flex;gap:16px;align-items:center;border-bottom:2px solid #c2571a}
+    header a,header button{color:#eee;text-decoration:none}
+    header .brand{font-weight:700;font-size:20px;color:#e8863f}
+    header .spacer{flex:1}
+    main{max-width:1000px;margin:24px auto;padding:0 16px}
+    .flash{padding:10px 14px;border-radius:6px;margin-bottom:10px}
+    .flash.success{background:#1f4d2b}.flash.danger{background:#6b2222}
+    .flash.warning{background:#6b5a1d}.flash.info{background:#22476b}
+    form.inline{display:inline}
+    input,select,textarea,button{font:inherit;padding:6px 8px;border-radius:4px;border:1px solid #555;background:#2b2725;color:#eee}
+    button,.btn{background:#c2571a;border-color:#c2571a;cursor:pointer;color:#fff;text-decoration:none;display:inline-block;padding:6px 12px;border-radius:4px}
+    button.link{background:none;border:none;padding:0}
+    table{width:100%;border-collapse:collapse}
+    th,td{text-align:left;padding:8px;border-bottom:1px solid #3a3634}
+    .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:16px}
+    .filters label{display:flex;flex-direction:column;font-size:13px;color:#bbb;gap:2px}
+    .muted{color:#999}.err{color:#ff8a80;font-size:13px}
+    .btn.secondary{background:#444;border-color:#444}.btn.danger,button.danger{background:#a32121;border-color:#a32121}
+    .badge{padding:2px 8px;border-radius:10px;background:#3a3634;font-size:13px}
+    .field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;max-width:420px}
+  </style>
+</head>
+<body>
+<header>
+  <a class="brand" href="{{ url_for('catalog.index') }}">⚒ Forge</a>
+  <a href="{{ url_for('catalog.index') }}">Каталог</a>
+  {% if current_user %}
+    <a href="{{ url_for('cart.view_cart') }}">Корзина ({{ cart_count }})</a>
+    <a href="{{ url_for('orders.my_orders') }}">Мои заказы</a>
+    {% if current_user.is_staff %}
+      <a href="{{ url_for('orders.staff_orders') }}">Все заказы</a>
+    {% endif %}
+    {% if current_user.is_admin %}
+      <a href="{{ url_for('admin.list_products') }}">Управление товарами</a>
+    {% endif %}
+  {% endif %}
+  <span class="spacer"></span>
+  {% if current_user %}
+    <span class="muted">{{ current_user.name }} ({{ role_labels[current_user.role] }})</span>
+    <form class="inline" method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="link">Выйти</button></form>
+  {% else %}
+    <a href="{{ url_for('auth.login') }}">Войти</a>
+    <a href="{{ url_for('auth.register') }}">Регистрация</a>
+  {% endif %}
+</header>
+<main>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ category }}">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
